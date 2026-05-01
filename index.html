@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="Sistema de Contabilidad Diaria - Gestiona ventas, gastos y balance">
+    <meta name="theme-color" content="#1a6bc4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Contabilidad Penguin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header id="main-header">
+            <div class="header-inner">
+                <span class="header-icon header-icon-penguin">🐧</span>
+                <h1>Contabilidad</h1>
+                <button id="btn-toggle-search" class="header-search-toggle" aria-label="Buscar">🔍</button>
+                <div class="header-search" id="header-search-container">
+                    <div class="search-wrapper">
+                        <input type="text" id="global-search" class="cp-input" placeholder="🔍 Buscar registros...">
+                        <button id="btn-clear-search" class="btn-clear hidden">✖</button>
+                    </div>
+                </div>
+                <span class="header-icon header-icon-snow">❄️</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs (desktop position, moves to bottom on mobile via CSS) -->
+        <nav id="main-nav">
+            <button class="cp-tab active" data-tab="ventas" id="tab-ventas">
+                <span class="tab-icon">🛒</span>
+                <span class="tab-label">Ventas</span>
+            </button>
+            <button class="cp-tab" data-tab="gastos" id="tab-gastos">
+                <span class="tab-icon">💸</span>
+                <span class="tab-label">Gastos</span>
+            </button>
+            <button class="cp-tab" data-tab="salidas" id="tab-salidas">
+                <span class="tab-icon">🏧</span>
+                <span class="tab-label">Ahorros</span>
+            </button>
+            <button class="cp-tab" data-tab="balance" id="tab-balance">
+                <span class="tab-icon">📊</span>
+                <span class="tab-label">Balance</span>
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- ==================== VENTAS TAB ==================== -->
+            <section id="panel-ventas" class="tab-panel active">
+                <div class="panel-card">
+                    <h2 class="panel-title">📝 Registrar Venta</h2>
+                    <form id="form-venta" class="cp-form" autocomplete="off">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="venta-fecha">📅 Fecha</label>
+                                <input type="date" id="venta-fecha" class="cp-input" required>
+                            </div>
+                            <div class="form-group form-group-sm">
+                                <label for="venta-cantidad">📦 Cant.</label>
+                                <input type="number" id="venta-cantidad" class="cp-input" value="1" min="1"
+                                    inputmode="numeric" enterkeyhint="next" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group form-group-lg">
+                                <label for="venta-descripcion">🏷️ Descripción</label>
+                                <input type="text" id="venta-descripcion" class="cp-input"
+                                    placeholder="Nombre del producto" enterkeyhint="next" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="venta-precio">💰 Precio ($)</label>
+                                <input type="number" id="venta-precio" class="cp-input" step="0.01" min="0"
+                                    placeholder="0.00" inputmode="decimal" enterkeyhint="send" required>
+                            </div>
+                        </div>
+                        <div class="form-row form-row-pay">
+                            <label class="pay-label">💳 Pago:</label>
+                            <div class="pay-buttons">
+                                <button type="button" class="cp-pay-btn" data-pay="pix" id="btn-pay-pix">
+                                    📱 Pix
+                                </button>
+                                <button type="button" class="cp-pay-btn active" data-pay="efectivo"
+                                    id="btn-pay-efectivo">
+                                    💵 Efectivo
+                                </button>
+                                <button type="button" class="cp-pay-btn" data-pay="mixto" id="btn-pay-mixto">
+                                    🔄 Mixto
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Mixto fields (hidden by default) -->
+                        <div class="form-row mixto-fields" id="mixto-fields" style="display:none;">
+                            <div class="form-group">
+                                <label for="venta-monto-pix">📱 Monto Pix ($)</label>
+                                <input type="number" id="venta-monto-pix" class="cp-input" step="0.01" min="0"
+                                    placeholder="0.00" inputmode="decimal" enterkeyhint="next">
+                            </div>
+                            <div class="form-group">
+                                <label for="venta-monto-efectivo">💵 Monto Efectivo ($)</label>
+                                <input type="number" id="venta-monto-efectivo" class="cp-input" step="0.01" min="0"
+                                    placeholder="0.00" inputmode="decimal" enterkeyhint="send">
+                            </div>
+                        </div>
+                        <div class="form-row form-row-submit">
+                            <button type="submit" class="cp-btn cp-btn-green cp-btn-xl" id="btn-agregar-venta">
+                                ✅ Agregar Venta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Calendar -->
+                <div class="panel-card">
+                    <div id="calendar-ventas" class="calendar-container"></div>
+                </div>
+
+                <!-- Daily Summary -->
+                <div class="panel-card summary-card">
+                    <div class="summary-boxes" id="ventas-summary">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Records Table -->
+                <div class="panel-card">
+                    <h2 class="panel-title">📋 Registro de Ventas</h2>
+                    <div class="filter-row" id="ventas-filter-row">
+                        <span id="ventas-filter-label"></span>
+                        <button class="cp-btn cp-btn-sm cp-btn-blue" id="btn-limpiar-filtro-ventas"
+                            style="display:none;">Mostrar Todo</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="cp-table" id="tabla-ventas">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Cant.</th>
+                                    <th>Producto</th>
+                                    <th>Precio</th>
+                                    <th>Pago</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-ventas"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== GASTOS TAB ==================== -->
+            <section id="panel-gastos" class="tab-panel">
+                <div class="panel-card">
+                    <h2 class="panel-title">📝 Registrar Gasto</h2>
+                    <form id="form-gasto" class="cp-form" autocomplete="off">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="gasto-fecha">📅 Fecha</label>
+                                <input type="date" id="gasto-fecha" class="cp-input" required>
+                            </div>
+                            <div class="form-group form-group-sm">
+                                <label for="gasto-cantidad">📦 Cant.</label>
+                                <input type="number" id="gasto-cantidad" class="cp-input" value="1" min="1"
+                                    inputmode="numeric" enterkeyhint="next" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group form-group-lg">
+                                <label for="gasto-descripcion">🏷️ Descripción</label>
+                                <input type="text" id="gasto-descripcion" class="cp-input"
+                                    placeholder="Descripción del gasto" enterkeyhint="next" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="gasto-precio">💰 Monto ($)</label>
+                                <input type="number" id="gasto-precio" class="cp-input" step="0.01" min="0"
+                                    placeholder="0.00" inputmode="decimal" enterkeyhint="send" required>
+                            </div>
+                        </div>
+                        <div class="form-row form-row-pay">
+                            <label class="pay-label">📁 Tipo:</label>
+                            <div class="pay-buttons">
+                                <button type="button" class="cp-pay-btn-gasto active" data-tipo="comun"
+                                    id="btn-gasto-comun">
+                                    🏢 Común
+                                </button>
+                                <button type="button" class="cp-pay-btn-gasto" data-tipo="consignacion"
+                                    id="btn-gasto-consignacion">
+                                    🏦 Consignación
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-row form-row-submit">
+                            <button type="submit" class="cp-btn cp-btn-orange cp-btn-xl" id="btn-agregar-gasto">
+                                ✅ Agregar Gasto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Calendar -->
+                <div class="panel-card">
+                    <div id="calendar-gastos" class="calendar-container"></div>
+                </div>
+
+                <!-- Records Table -->
+                <div class="panel-card">
+                    <h2 class="panel-title">📋 Registro de Gastos</h2>
+                    <div class="filter-row" id="gastos-filter-row">
+                        <span id="gastos-filter-label"></span>
+                        <button class="cp-btn cp-btn-sm cp-btn-blue" id="btn-limpiar-filtro-gastos"
+                            style="display:none;">Mostrar Todo</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="cp-table" id="tabla-gastos">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Cant.</th>
+                                    <th>Descripción</th>
+                                    <th>Monto</th>
+                                    <th>Tipo</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-gastos"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== AHORROS TAB ==================== -->
+            <section id="panel-salidas" class="tab-panel">
+                <div class="panel-card">
+                    <h2 class="panel-title">📝 Registrar Ahorro</h2>
+                    <form id="form-salida" class="cp-form" autocomplete="off">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="salida-fecha">📅 Fecha</label>
+                                <input type="date" id="salida-fecha" class="cp-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="salida-monto">💰 Cantidad ($)</label>
+                                <input type="number" id="salida-monto" class="cp-input" step="0.01" min="0"
+                                    placeholder="0.00" inputmode="decimal" enterkeyhint="next" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group form-group-lg">
+                                <label for="salida-descripcion">🏷️ Nota (opcional)</label>
+                                <input type="text" id="salida-descripcion" class="cp-input"
+                                    placeholder="Motivo del ahorro" enterkeyhint="send">
+                            </div>
+                        </div>
+                        <div class="form-row form-row-submit">
+                            <button type="submit" class="cp-btn cp-btn-red cp-btn-xl" id="btn-agregar-salida">
+                                ✅ Agregar Ahorro
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Calendar -->
+                <div class="panel-card">
+                    <div id="calendar-salidas" class="calendar-container"></div>
+                </div>
+
+                <!-- Records Table -->
+                <div class="panel-card">
+                    <h2 class="panel-title">📋 Registro de Ahorros</h2>
+                    <div class="filter-row" id="salidas-filter-row">
+                        <span id="salidas-filter-label"></span>
+                        <button class="cp-btn cp-btn-sm cp-btn-blue" id="btn-limpiar-filtro-salidas"
+                            style="display:none;">Mostrar Todo</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="cp-table" id="tabla-salidas">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Monto</th>
+                                    <th>Nota</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-salidas"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== BALANCE TAB ==================== -->
+            <section id="panel-balance" class="tab-panel">
+                <div class="panel-card">
+                    <h2 class="panel-title">📈 Rendimiento Mensual</h2>
+                    <div class="chart-container"
+                        style="position: relative; height:300px; width:100%; border-bottom: none; background: rgba(255, 255, 255, 0.6); border-radius: var(--radius-lg); padding: 20px; border: 4px solid var(--cp-ice); box-shadow: inset 0 5px 15px rgba(0,0,0,0.03);">
+                        <canvas id="monthly-chart-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <h2 class="panel-title">🗓️ Calendario de Balance</h2>
+                    <div id="calendar-balance" class="calendar-container"></div>
+                </div>
+
+                <!-- Daily Balance -->
+                <div class="panel-card" id="balance-diario-card">
+                    <h2 class="panel-title" id="balance-diario-title">📅 Balance del Día</h2>
+                    <div class="balance-grid" id="balance-diario-grid">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Monthly Summary -->
+                <div class="panel-card">
+                    <h2 class="panel-title">📆 Resumen Mensual</h2>
+                    <div class="balance-grid" id="balance-mensual-grid">
+                        <!-- Filled by JS -->
+                    </div>
+                    <div class="export-row">
+                        <button class="cp-btn cp-btn-purple cp-btn-xl" id="btn-exportar-excel">
+                            📥 Exportar Excel
+                        </button>
+                        <button class="cp-btn cp-btn-blue cp-btn-xl" id="btn-exportar-json">
+                            📦 Exportar JSON
+                        </button>
+                        <label class="cp-btn cp-btn-green cp-btn-xl" for="btn-importar-json" style="margin:0;">
+                            📂 Importar JSON
+                        </label>
+                        <input type="file" id="btn-importar-json" accept=".json" style="display:none;">
+                        <button type="button" class="cp-btn cp-btn-red cp-btn-xl" id="btn-borrar-dia">
+                            🗑️ Borrar Día
+                        </button>
+                        <button type="button" class="cp-btn cp-btn-red cp-btn-xl" id="btn-borrar-mes">
+                            🗑️ Borrar Mes
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- Decorative Mascot -->
+        <div id="mascot" class="mascot-penguin">🐧</div>
+
+        <!-- Footer -->
+        <footer id="main-footer">
+            <h5>Contabilidad — v3.0 Mobile Pro ❄️</h5>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Confirmation Modal -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-box">
+            <p id="modal-message"></p>
+            <div class="modal-buttons">
+                <button class="cp-btn cp-btn-green" id="modal-confirm">✅ Sí</button>
+                <button class="cp-btn cp-btn-red" id="modal-cancel">❌ No</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
